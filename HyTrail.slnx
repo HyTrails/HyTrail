@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HyTrail.Core/HyTrail.Core.csproj" />
+    <Project Path="src/HyTrail.Native/HyTrail.Native.csproj" />
+    <Project Path="src/HyTrail.Overlay/HyTrail.Overlay.csproj" />
+    <Project Path="src/HyTrail.App/HyTrail.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HyTrail.Core.Tests/HyTrail.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,331 @@
+<Window x:Class="HyTrail.Ui.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:HyTrail.Ui.Views"
+        Title="HyTrail"
+        Width="420" Height="800" MinWidth="380" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Grid Margin="20,14,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== Header ===== -->
+        <Grid Grid.Row="0">
+            <StackPanel>
+                <TextBlock Text="HyTrail" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+            </StackPanel>
+            <ToggleButton Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"
+                          IsChecked="{Binding Enabled, Mode=TwoWay}"
+                          ToolTip="Turn the trail on or off" />
+        </Grid>
+
+        <!-- ===== Tabs ===== -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,16,0,12">
+            <RadioButton x:Name="TabTrail" GroupName="Tabs" Content="Trail" IsChecked="True"
+                         Style="{StaticResource ChipToggle}" Checked="OnTabChanged" />
+            <RadioButton x:Name="TabDraw" GroupName="Tabs" Content="Draw on screen"
+                         Style="{StaticResource ChipToggle}" Checked="OnTabChanged" />
+        </StackPanel>
+
+        <!-- ===== Content ===== -->
+        <ScrollViewer Grid.Row="2" Padding="0,0,6,0">
+            <Grid>
+
+                <!-- ======================== TRAIL TAB ======================== -->
+                <StackPanel x:Name="TrailPanel">
+
+                    <!-- Live preview -->
+                    <Border CornerRadius="12" Height="170" ClipToBounds="True"
+                            BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1"
+                            Background="#FF0B0D12">
+                        <Grid>
+                            <views:PreviewView x:Name="Preview" />
+                            <TextBlock Text="{Binding PresetName}" Style="{StaticResource MutedText}"
+                                       HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                       Margin="12,0,0,10" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Presets -->
+                    <TextBlock Text="PRESETS" Style="{StaticResource SectionHeader}" />
+                    <ItemsControl ItemsSource="{Binding PresetNames}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding}" Style="{StaticResource ChipButton}"
+                                        Command="{Binding DataContext.ApplyPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Swatches -->
+                    <TextBlock Text="COLOR" Style="{StaticResource SectionHeader}" />
+                    <ItemsControl ItemsSource="{Binding Swatches}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource SwatchButton}" Background="{Binding Brush}"
+                                        ToolTip="{Binding Hex}"
+                                        Command="{Binding DataContext.ApplySwatchCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding Hex}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Color mode -->
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <RadioButton GroupName="ColorMode" Content="Solid" Style="{StaticResource ChipToggle}"
+                                     IsChecked="{Binding IsSolid, Mode=TwoWay}" />
+                        <RadioButton GroupName="ColorMode" Content="Gradient" Style="{StaticResource ChipToggle}"
+                                     IsChecked="{Binding IsGradient, Mode=TwoWay}" />
+                        <RadioButton GroupName="ColorMode" Content="Rainbow" Style="{StaticResource ChipToggle}"
+                                     IsChecked="{Binding IsRainbow, Mode=TwoWay}" />
+                    </StackPanel>
+
+                    <!-- Hex colors (solid uses the first; gradient uses all three) -->
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0">
+                            <TextBox Style="{StaticResource HyTextBox}" Text="{Binding Color1Hex, UpdateSourceTrigger=LostFocus}"
+                                     Padding="30,5,8,5" MaxLength="7" />
+                            <Ellipse Width="14" Height="14" Fill="{Binding Color1Brush}" HorizontalAlignment="Left"
+                                     Margin="9,0,0,0" IsHitTestVisible="False" />
+                        </Grid>
+                        <Grid Grid.Column="2" Visibility="{Binding IsGradient, Converter={StaticResource BoolToVis}}">
+                            <TextBox Style="{StaticResource HyTextBox}" Text="{Binding Color2Hex, UpdateSourceTrigger=LostFocus}"
+                                     Padding="30,5,8,5" MaxLength="7" />
+                            <Ellipse Width="14" Height="14" Fill="{Binding Color2Brush}" HorizontalAlignment="Left"
+                                     Margin="9,0,0,0" IsHitTestVisible="False" />
+                        </Grid>
+                        <Grid Grid.Column="4" Visibility="{Binding IsGradient, Converter={StaticResource BoolToVis}}">
+                            <TextBox Style="{StaticResource HyTextBox}" Text="{Binding Color3Hex, UpdateSourceTrigger=LostFocus}"
+                                     Padding="30,5,8,5" MaxLength="7" />
+                            <Ellipse Width="14" Height="14" Fill="{Binding Color3Brush}" HorizontalAlignment="Left"
+                                     Margin="9,0,0,0" IsHitTestVisible="False" />
+                        </Grid>
+                    </Grid>
+
+                    <!-- Rainbow speed -->
+                    <Grid Margin="0,12,0,0" Visibility="{Binding IsRainbow, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="78" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="56" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Speed" Style="{StaticResource MutedText}" />
+                        <Slider Grid.Column="1" Style="{StaticResource HySlider}" Minimum="0" Maximum="2"
+                                Value="{Binding RainbowSpeed, Mode=TwoWay}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right"
+                                   Text="{Binding RainbowSpeed, StringFormat={}{0:0.00}}" />
+                    </Grid>
+
+                    <!-- Main sliders -->
+                    <Grid Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="78" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="56" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="32" />
+                            <RowDefinition Height="32" />
+                            <RowDefinition Height="32" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Width" Style="{StaticResource MutedText}" />
+                        <Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource HySlider}"
+                                Minimum="1" Maximum="30" Value="{Binding Width, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" HorizontalAlignment="Right"
+                                   Text="{Binding Width, StringFormat={}{0:0}px}" />
+
+                        <TextBlock Grid.Row="1" Text="Length" Style="{StaticResource MutedText}" />
+                        <Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource HySlider}"
+                                Minimum="5" Maximum="100" Value="{Binding Length, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right"
+                                   Text="{Binding Length, StringFormat={}{0:0}}" />
+
+                        <TextBlock Grid.Row="2" Text="Glow" Style="{StaticResource MutedText}" />
+                        <Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource HySlider}"
+                                Minimum="0" Maximum="30" Value="{Binding Glow, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right"
+                                   Text="{Binding Glow, StringFormat={}{0:0}px}" />
+                    </Grid>
+
+                    <!-- Motion and effects -->
+                    <TextBlock Text="MOTION &amp; EFFECTS" Style="{StaticResource SectionHeader}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="78" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="56" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="32" />
+                            <RowDefinition Height="32" />
+                            <RowDefinition Height="32" />
+                            <RowDefinition Height="32" />
+                            <RowDefinition Height="38" />
+                            <RowDefinition Height="38" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Linger" Style="{StaticResource MutedText}" />
+                        <Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource HySlider}"
+                                Minimum="0" Maximum="3" Value="{Binding Linger, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" HorizontalAlignment="Right"
+                                   Text="{Binding Linger, StringFormat={}{0:0.00}s}" />
+
+                        <TextBlock Grid.Row="1" Text="Taper" Style="{StaticResource MutedText}" />
+                        <Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource HySlider}"
+                                Minimum="0" Maximum="1" Value="{Binding Taper, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right"
+                                   Text="{Binding Taper, StringFormat={}{0:P0}}" />
+
+                        <TextBlock Grid.Row="2" Text="Follow" Style="{StaticResource MutedText}" />
+                        <Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource HySlider}"
+                                Minimum="0" Maximum="1" Value="{Binding Follow, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right"
+                                   Text="{Binding Follow, StringFormat={}{0:0.00}}" />
+
+                        <TextBlock Grid.Row="3" Text="Opacity" Style="{StaticResource MutedText}" />
+                        <Slider Grid.Row="3" Grid.Column="1" Style="{StaticResource HySlider}"
+                                Minimum="0.1" Maximum="1" Value="{Binding Opacity, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" HorizontalAlignment="Right"
+                                   Text="{Binding Opacity, StringFormat={}{0:P0}}" />
+
+                        <TextBlock Grid.Row="4" Text="Sparks" Style="{StaticResource MutedText}" />
+                        <ToggleButton Grid.Row="4" Grid.Column="2" Style="{StaticResource ToggleSwitch}"
+                                      HorizontalAlignment="Right" IsChecked="{Binding Sparks, Mode=TwoWay}" />
+
+                        <TextBlock Grid.Row="5" Text="High contrast" Style="{StaticResource MutedText}"
+                                   Grid.ColumnSpan="2" />
+                        <ToggleButton Grid.Row="5" Grid.Column="2" Style="{StaticResource ToggleSwitch}"
+                                      HorizontalAlignment="Right" IsChecked="{Binding HighContrast, Mode=TwoWay}" />
+                    </Grid>
+
+                    <!-- General -->
+                    <TextBlock Text="GENERAL" Style="{StaticResource SectionHeader}" />
+                    <Grid Height="38">
+                        <TextBlock Text="Start with Windows" Style="{StaticResource MutedText}" />
+                        <ToggleButton Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"
+                                      IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
+                    </Grid>
+
+                    <TextBlock Text="Toggle shortcut" Style="{StaticResource MutedText}" Margin="0,6,0,6" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border CornerRadius="6" Background="{StaticResource PanelBrush}"
+                                BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" Padding="10,6">
+                            <TextBlock Text="{Binding ToggleHotkeyText}" />
+                        </Border>
+                        <Button Grid.Column="1" Style="{StaticResource ChipButton}" Margin="8,0,0,0"
+                                Content="{Binding RecordButtonText}" Command="{Binding ToggleRecordCommand}" />
+                    </Grid>
+                    <TextBlock Text="{Binding HotkeyWarning}" Foreground="{StaticResource WarnBrush}"
+                               Style="{StaticResource MutedText}" Margin="0,6,0,0"
+                               Visibility="{Binding HasHotkeyWarning, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+
+                <!-- ======================== DRAW TAB ======================== -->
+                <StackPanel x:Name="DrawPanel" Visibility="Collapsed">
+
+                    <Border CornerRadius="12" Background="{StaticResource PanelBrush}" Padding="16"
+                            BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Draw on screen" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,0"
+                                       Text="Great for teaching, calls and recordings. Hold the shortcut below, then hold the right mouse button and move to draw. Your drawing stays while you hold the shortcut, then fades away." />
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Height="44" Margin="0,10,0,0">
+                        <TextBlock Text="Enable draw mode" Style="{StaticResource MutedText}" />
+                        <ToggleButton Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"
+                                      IsChecked="{Binding DrawEnabled, Mode=TwoWay}" />
+                    </Grid>
+
+                    <TextBlock Text="HOLD THESE KEYS" Style="{StaticResource SectionHeader}" Margin="0,8,0,8" />
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton Content="Ctrl" Style="{StaticResource ChipToggle}" IsChecked="{Binding DrawCtrl, Mode=TwoWay}" />
+                        <ToggleButton Content="Alt" Style="{StaticResource ChipToggle}" IsChecked="{Binding DrawAlt, Mode=TwoWay}" />
+                        <ToggleButton Content="Shift" Style="{StaticResource ChipToggle}" IsChecked="{Binding DrawShift, Mode=TwoWay}" />
+                        <ToggleButton Content="Win" Style="{StaticResource ChipToggle}" IsChecked="{Binding DrawWin, Mode=TwoWay}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding DrawHotkeyText}" Style="{StaticResource MutedText}" Margin="0,0,0,4" />
+
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="78" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="56" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Pen width" Style="{StaticResource MutedText}" />
+                        <Slider Grid.Column="1" Style="{StaticResource HySlider}" Minimum="1" Maximum="30"
+                                Value="{Binding DrawWidth, Mode=TwoWay}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right"
+                                   Text="{Binding DrawWidth, StringFormat={}{0:0}px}" />
+                    </Grid>
+
+                    <Grid Height="44" Margin="0,8,0,0">
+                        <TextBlock Text="Fade out when released" Style="{StaticResource MutedText}" />
+                        <ToggleButton Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"
+                                      IsChecked="{Binding DrawFadeOnRelease, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Height="44">
+                        <TextBlock Text="Hide the glow trail while drawing" Style="{StaticResource MutedText}" />
+                        <ToggleButton Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"
+                                      IsChecked="{Binding HideTrailWhileArmed, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="60" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Clear screen key (while holding the shortcut)" Style="{StaticResource MutedText}" />
+                        <TextBox Grid.Column="1" Style="{StaticResource HyTextBox}" MaxLength="1"
+                                 HorizontalContentAlignment="Center"
+                                 Text="{Binding ClearKeyText, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource MutedText}" Margin="0,20,0,0"
+                               Text="Good to know: the drawing shows when you share your entire screen, but not when you share a single window. Full-screen games can hide it. To draw over apps that run as administrator, start HyTrail as administrator too." />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ===== Footer ===== -->
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock Text="Closing this window keeps HyTrail running in the tray."
+                       Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+            <Button Content="Quit" Style="{StaticResource ChipButton}" HorizontalAlignment="Right"
+                    Margin="0" Click="OnQuitClicked" />
+        </Grid>
+    </Grid>
+</Window>

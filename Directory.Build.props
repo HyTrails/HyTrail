@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <!-- Change this one line if you only have the .NET 9 SDK installed (use 9.0). -->
+    <DotNetVersion>10.0</DotNetVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
+    <Version>0.1.0</Version>
+    <Authors>HyTrail</Authors>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net$(DotNetVersion)-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>HyTrail</AssemblyName>
+    <RootNamespace>HyTrail.Ui</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\hytrail.ico</ApplicationIcon>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- Standalone publish: nothing for the user to install. -->
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HyTrail.Core\HyTrail.Core.csproj" />
+    <ProjectReference Include="..\HyTrail.Native\HyTrail.Native.csproj" />
+    <ProjectReference Include="..\HyTrail.Overlay\HyTrail.Overlay.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\hytrail.ico" />
+    <!-- The tray icon is loaded from disk by the native layer, so also copy it next to the exe. -->
+    <Content Include="Assets\hytrail.ico" Link="hytrail.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
