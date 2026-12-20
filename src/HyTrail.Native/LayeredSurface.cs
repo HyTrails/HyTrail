@@ -10,7 +10,9 @@ namespace HyTrail.Native;
 public sealed class LayeredSurface : IDisposable
 {
     private const string ClassName = "HyTrailOverlayWindow";
-    private static readonly NativeMethods.WndProc StaticProc = (h, m, w, l) => NativeMethods.DefWindowProc(h, m, w, l);
+    // WM_NCHITTEST (0x0084) -> HTTRANSPARENT (-1): mouse input always falls through to the window below.
+    private static readonly NativeMethods.WndProc StaticProc = (h, m, w, l) =>
+        m == 0x0084 ? (IntPtr)(-1) : NativeMethods.DefWindowProc(h, m, w, l);
     private static bool _classRegistered;
 
     private IntPtr _hwnd, _memDc, _dib, _oldBitmap;
@@ -83,6 +85,19 @@ public sealed class LayeredSurface : IDisposable
 
         NativeMethods.SetWindowPos(_hwnd, NativeMethods.HWND_TOPMOST, _x, _y, _w, _h,
             NativeMethods.SWP_NOACTIVATE | (_visible ? NativeMethods.SWP_SHOWWINDOW : 0));
+    }
+
+    /// <summary>
+    /// Process this window's pending Windows messages. The overlay window belongs to the thread that created it,
+    /// so that thread MUST keep pumping messages, or Windows flags it "Not responding" and ghosts it white.
+    /// </summary>
+    public void PumpMessages()
+    {
+        while (NativeMethods.PeekMessage(out var msg, IntPtr.Zero, 0, 0, NativeMethods.PM_REMOVE))
+        {
+            NativeMethods.TranslateMessage(ref msg);
+            NativeMethods.DispatchMessage(ref msg);
+        }
     }
 
     public void Clear()

@@ -89,6 +89,7 @@ public sealed class OverlayController : IDisposable
                 }
             }
 
+            _surface.PumpMessages();   // the overlay window lives on this thread: keep it responsive
             bool busy = Frame(now, s);
 
             if (_surface.Visible && now - lastTopmost >= TopmostRefreshSeconds)

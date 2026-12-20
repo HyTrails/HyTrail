@@ -256,6 +256,12 @@ internal static class NativeMethods
     public static extern bool TranslateMessage(ref MSG msg);
 
     [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool PeekMessage(out MSG msg, IntPtr hWnd, uint min, uint max, uint remove);
+
+    public const uint PM_REMOVE = 0x0001;
+
+    [DllImport("user32.dll")]
     public static extern IntPtr DispatchMessage(ref MSG msg);
 
     [DllImport("user32.dll")]
