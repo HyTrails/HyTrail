@@ -3,7 +3,7 @@ https://github.com/user-attachments/assets/70f20dc3-e07e-4bff-9d0b-427fa672b64b
 
 <p align="center"><img src="docs/icon.png" width="96" alt="HyTrail icon"></p>
 
-# HyTrail
+# HyTrail - Mouse Trail Effects 
 
 A free, lightweight cursor-trail and draw-on-screen tool for Windows 10 / 11.
 Glowing neon trails for fun, and a hold-to-draw mode for teachers, YouTubers and anyone sharing their screen.
