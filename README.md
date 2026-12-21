@@ -61,16 +61,10 @@ One engine, two renderers' worth of drawing code: the overlay and the preview bo
 - The installer is unsigned, so Windows SmartScreen may show a warning on first run.
 - Settings are in `%AppData%\HyTrail\settings.json`; crashes are logged to `%AppData%\HyTrail\crash.log`.
 
-## Roadmap
 
-- v1.1: mouse gestures
-- Later: click ripples, reactive hue, per-app rules, auto-update
+## License - MIT
 
-## License
 
-MIT
-
----
 
 <details>
 <summary>About HyTrail — full product information (click to expand)</summary>
